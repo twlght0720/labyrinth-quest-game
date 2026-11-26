@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Labyrinth Quest - Kelas 4 SD</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1e1e2f;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- HOME MENU STYLES --- */
+        #home-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: 0.5s;
+        }
+
+        #home-menu h1 {
+            font-size: 4rem;
+            color: #ffcc00;
+            text-shadow: 4px 4px 0px #d35400, 8px 8px 20px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .menu-subtitle {
+            font-size: 1.2rem;
+            color: #bdc3c7;
+            margin-bottom: 40px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 300px;
+        }
+
+        .btn-menu {
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-start { background: #27ae60; color: white; }
+        .btn-start:hover { background: #2ecc71; transform: scale(1.05); }
+
+        .btn-info { background: #2980b9; color: white; }
+        .btn-info:hover { background: #3498db; transform: scale(1.05); }
+
+        .btn-materi { background: #f39c12; color: white; }
+        .btn-materi:hover { background: #f1c40f; transform: scale(1.05); }
+
+        /* --- MODAL BOXES --- */
+        .info-panel {
+            display: none;
+            position: absolute;
+            background: #ffffff;
+            color: #2c3e50;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80%;
+            padding: 30px;
+            border-radius: 20px;
+            overflow-y: auto;
+            z-index: 110;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .info-panel h2 { color: #2980b9; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 5px;}
+        .info-panel p, .info-panel li { line-height: 1.6; margin-bottom: 10px; font-size: 1rem;}
+        .info-panel ul { padding-left: 20px; }
+        .btn-close {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        /* --- GAME UI STYLES --- */
+        #ui-panel {
+            display: none;
+            gap: 20px;
+            background: #2a2a40;
+            padding: 12px 24px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        #game-container {
+            display: none;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        canvas { background-color: #0f0f1b; display: block; }
+
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .modal-content {
+            background: #2a2a40;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #ffcc00;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-option {
+            background: #3b3b58; color: white; border: 2px solid #57577d;
+            padding: 12px; border-radius: 8px; cursor: pointer; font-size: 1rem;
+        }
+        .btn-option:hover { background: #ffcc00; color: #1e1e2f; border-color: #ffcc00; }
+
+        .btn-restart {
+            background: #28a745; color: white; border: none;
+            padding: 12px 24px; font-size: 1.1rem; border-radius: 8px; cursor: pointer;
+            margin-top: 15px;
+        }
+
+        /* Responsive layout and touch controls - preserve original color palette */
+        body {
+            overflow: auto;
+            justify-content: flex-start;
+            padding: 16px 12px 24px;
+            min-height: 100dvh;
+        }
+        #home-menu h1 { font-size: clamp(2rem, 8vw, 4rem); padding: 0 12px; }
+        .menu-subtitle { font-size: clamp(1rem, 4vw, 1.2rem); text-align: center; padding: 0 12px; margin-bottom: 24px; }
+        .menu-buttons { width: min(300px, calc(100vw - 36px)); }
+        .info-panel {
+            position: fixed;
+            width: min(90vw, 600px);
+            max-height: 82dvh;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        #ui-panel {
+            flex-wrap: wrap;
+            justify-content: center;
+            width: min(100%, 800px);
+            gap: 8px 16px;
+            margin: 8px auto 12px;
+            padding: 10px 12px;
+            font-size: clamp(.9rem, 3.5vw, 1.1rem);
+        }
+        #game-container {
+            width: min(100%, 800px);
+            margin: 0 auto;
+            overflow: visible;
+            border-radius: 8px;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            max-width: 800px;
+            border-radius: 8px;
+            touch-action: none;
+        }
+        #mobile-controls {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 8px 4px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .control-row { display: flex; gap: 8px; }
+        #mobile-controls button {
+            width: clamp(52px, 16vw, 66px);
+            height: clamp(52px, 16vw, 66px);
+            font-size: clamp(22px, 6vw, 28px);
+            color: white;
+            background: #3b3b58;
+            border: 2px solid #57577d;
+            border-radius: 12px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #mobile-controls button:active { background: #ffcc00; color: #1e1e2f; border-color: #ffcc00; }
+        .modal { position: fixed; }
+        .modal-content {
+            width: min(94vw, 450px);
+            max-height: 88dvh;
+            overflow-y: auto;
+            padding: clamp(16px, 4vw, 25px);
+        }
+        .options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .btn-option { min-height: 48px; overflow-wrap: anywhere; }
+        @media (max-width: 768px), (pointer: coarse) {
+            #mobile-controls { display: flex; }
+            body { padding-top: 10px; }
+        }
+        @media (max-height: 500px) and (orientation: landscape) {
+            #home-menu { padding: 12px; overflow-y: auto; justify-content: flex-start; }
+            #home-menu h1 { font-size: 2rem; }
+            .menu-subtitle { margin-bottom: 12px; }
+            .menu-buttons { gap: 8px; }
+            .btn-menu { padding: 10px; }
+            #mobile-controls { flex-direction: row; justify-content: center; }
+            #mobile-controls > button { margin-right: 4px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="home-menu">
+        <h1>Math Labyrinth Quest</h1>
+        <p class="menu-subtitle">Petualangan Angka Kelas 4 SD</p>
+        <div class="menu-buttons">
+            <button class="btn-menu btn-start" onclick="startGame()">Mulai Main!</button>
+            <button class="btn-menu btn-info" onclick="toggleInfo('petunjuk')">Cara Bermain</button>
+            <button class="btn-menu btn-materi" onclick="toggleInfo('materi')">Ringkasan Materi</button>
+        </div>
+    </div>
+
+    <div id="petunjuk" class="info-panel">
+        <h2>Cara Bermain</h2>
+        <ul>
+            <li>Gunakan tombol <b>Panah (Arrow)</b> atau <b>W, A, S, D</b> untuk menggerakkan karakter kuning.</li>
+            <li>Cari <b>Bintang Kuning</b> di dalam labirin. Setiap bintang berisi pertanyaan matematika.</li>
+            <li>Ada <b>20 Pertanyaan</b>. Jawab benar untuk dapat <b>5 Poin</b>. Total poin maksimal 100!</li>
+            <li>Hati-hati dengan <b>Musuh Merah</b> yang mengejarmu!</li>
+            <li>Kamu punya <b>3 Nyawa</b>. Jika kena musuh, nyawa berkurang 1 dan musuh akan berhenti (cooldown) selama 4 detik.</li>
+            <li>Menanglah dengan menjawab semua soal sebelum nyawamu habis!</li>
+        </ul>
+        <button class="btn-close" onclick="toggleInfo('petunjuk')">Tutup</button>
+    </div>
+
+    <div id="materi" class="info-panel">
+        <h2>Ringkasan Materi Matematika</h2>
+        <p><b>1. Operasi Bilangan:</b> Penjumlahan, Pengurangan, Perkalian, dan Pembagian angka ribuan.</p>
+        <p><b>2. Pecahan:</b> Mengenal pecahan senilai (contoh: 2/4 sama dengan 1/2) dan mengubah desimal ke pecahan.</p>
+        <p><b>3. Bangun Datar:</b>
+            <ul>
+                <li>Persegi: Keliling = 4 x sisi.</li>
+                <li>Persegi Panjang: Luas = p x l.</li>
+                <li>Segitiga: Luas = (alas x tinggi) / 2.</li>
+            </ul>
+        </p>
+        <p><b>4. Satuan:</b> 1 jam = 60 menit, 1 kg = 1000 gram.</p>
+        <p><b>5. Sudut:</b> Sudut Siku-siku besarnya 90 derajat.</p>
+        <button class="btn-close" onclick="toggleInfo('materi')">Saya Mengerti, Ayo Main!</button>
+    </div>
+
+    <div id="ui-panel">
+        <div>Poin: <span id="score-text" style="color: #4caf50;">0</span></div>
+        <div>Nyawa: <span id="lives-text" style="color: #ff5252;">❤️❤️❤️</span></div>
+        <div>Soal: <span id="questions-left-text" style="color: #ffcc00;">20</span></div>
+    </div>
+
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="mobile-controls" aria-label="Kontrol gerakan">
+            <button type="button" aria-label="Atas" onclick="movePlayer('up')">▲</button>
+            <div class="control-row">
+                <button type="button" aria-label="Kiri" onclick="movePlayer('left')">◀</button>
+                <button type="button" aria-label="Bawah" onclick="movePlayer('down')">▼</button>
+                <button type="button" aria-label="Kanan" onclick="movePlayer('right')">▶</button>
+            </div>
+        </div>
+
+        <div id="question-modal" class="modal">
+            <div class="modal-content">
+                <h2 id="q-title">Pertanyaan</h2>
+                <p id="q-text" style="font-size: 1.2rem; margin: 15px 0;"></p>
+                <div class="options-grid" id="options-container"></div>
+            </div>
+        </div>
+
+        <div id="end-modal" class="modal">
+            <div class="modal-content">
+                <h2 id="end-title">Game Over!</h2>
+                <p id="end-message" style="font-size: 1.1rem; margin: 15px 0;"></p>
+                <button class="btn-restart" onclick="location.reload()">Ke Menu Utama</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const tileSize = 32;
+        const cols = 25;
+        const rows = 19;
+        canvas.width = cols * tileSize;
+        canvas.height = rows * tileSize;
+
+        // Maze (1: Wall, 0: Road)
+        const maze = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+            [1,0,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1],
+            [1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
+            [1,0,1,1,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1],
+            [1,1,1,1,1,0,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1],
+            [1,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,1],
+            [1,0,1,0,1,1,1,0,1,1,1,1,1,0,1,0,1,0,1,1,1,0,1,1,1],
+            [1,0,1,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0,1,0,1],
+            [1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+            [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1],
+            [1,0,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,1],
+            [1,0,1,0,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        const allQuestions = [
+            { q: "Hasil dari 125 + 275 adalah...", a: ["400", "350", "425", "375"], correct: 0 },
+            { q: "Hasil dari 500 - 185 adalah...", a: ["325", "315", "305", "335"], correct: 1 },
+            { q: "Hasil dari 15 x 6 adalah...", a: ["80", "90", "100", "75"], correct: 1 },
+            { q: "Hasil pembagian 144 : 12 adalah...", a: ["11", "13", "12", "14"], correct: 2 },
+            { q: "Nilai tempat angka 7 pada bilangan 5.782 adalah...", a: ["Ratusan", "Ribuan", "Puluhan", "Satuan"], correct: 0 },
+            { q: "Bentuk pecahan biasa dari 0,5 adalah...", a: ["1/4", "1/2", "3/4", "1/5"], correct: 1 },
+            { q: "KPK dari 4 dan 6 adalah...", a: ["12", "24", "18", "8"], correct: 0 },
+            { q: "FPB dari 12 dan 18 adalah...", a: ["3", "4", "6", "12"], correct: 2 },
+            { q: "Keliling persegi dengan panjang sisi 8 cm adalah...", a: ["16 cm", "32 cm", "64 cm", "24 cm"], correct: 1 },
+            { q: "Luas persegi panjang dengan panjang 10 cm dan lebar 5 cm adalah...", a: ["30 cm²", "50 cm²", "25 cm²", "15 cm²"], correct: 1 },
+            { q: "Sudut siku-siku memiliki besar...", a: ["45°", "180°", "90°", "360°"], correct: 2 },
+            { q: "Pecahan yang senilai dengan 2/3 adalah...", a: ["4/6", "3/4", "5/6", "2/6"], correct: 0 },
+            { q: "Angka 2.450 jika dibulatkan ke ratusan terdekat menjadi...", a: ["2.400", "2.500", "2.000", "3.000"], correct: 1 },
+            { q: "Hasil dari 3/5 + 1/5 adalah...", a: ["4/10", "4/5", "2/5", "3/10"], correct: 1 },
+            { q: "Segitiga dengan alas 6 cm dan tinggi 8 cm. Luasnya adalah...", a: ["48 cm²", "24 cm²", "14 cm²", "32 cm²"], correct: 1 },
+            { q: "Bilangan prima antara 10 dan 15 adalah...", a: ["11 dan 13", "11 dan 14", "12 dan 13", "13 dan 15"], correct: 0 },
+            { q: "Jumlah sisi pada bangun datar segi enam adalah...", a: ["4", "5", "6", "8"], correct: 2 },
+            { q: "Hasil dari 25 x 4 : 2 adalah...", a: ["100", "50", "25", "200"], correct: 1 },
+            { q: "2 jam setara dengan berapa menit?", a: ["60 menit", "90 menit", "120 menit", "150 menit"], correct: 2 },
+            { q: "Ibu membeli 3 kg apel. Berapa gram berat apel tersebut?", a: ["300 gram", "3.000 gram", "30 gram", "30.000 gram"], correct: 1 }
+        ];
+
+        let score = 0;
+        let lives = 3;
+        let questionsLeft = 20;
+        let isPaused = true;
+        let activeItemIndex = null;
+
+        const player = { x: 1, y: 1, color: '#ffcc00' };
+        const enemy = { x: 23, y: 17, color: '#ff4757', isCooldown: false, cooldownTimer: 0, moveInterval: 280, lastMove: 0 };
+
+        const itemLocations = [
+            {x: 1, y: 3}, {x: 3, y: 1}, {x: 7, y: 1}, {x: 11, y: 1}, {x: 15, y: 1},
+            {x: 23, y: 1}, {x: 1, y: 7}, {x: 5, y: 5}, {x: 9, y: 7}, {x: 13, y: 5},
+            {x: 17, y: 7}, {x: 21, y: 5}, {x: 3, y: 11}, {x: 7, y: 13}, {x: 11, y: 11},
+            {x: 15, y: 13}, {x: 19, y: 11}, {x: 23, y: 13}, {x: 5, y: 17}, {x: 17, y: 17}
+        ];
+
+        let items = itemLocations.map((loc, index) => ({ x: loc.x, y: loc.y, active: true, question: allQuestions[index] }));
+
+        function toggleInfo(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function startGame() {
+            document.getElementById('home-menu').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('home-menu').style.display = 'none';
+                document.getElementById('ui-panel').style.display = 'flex';
+                document.getElementById('game-container').style.display = 'block';
+                isPaused = false;
+                requestAnimationFrame(gameLoop);
+            }, 500);
+        }
+
+        function movePlayer(direction) {
+            if (isPaused) return;
+            let nx = player.x, ny = player.y;
+            if (direction === 'up') ny--;
+            if (direction === 'down') ny++;
+            if (direction === 'left') nx--;
+            if (direction === 'right') nx++;
+            if (maze[ny] && maze[ny][nx] === 0) {
+                player.x = nx; player.y = ny;
+                checkItem();
+            }
+        }
+
+        window.addEventListener('keydown', e => {
+            const key = e.key.toLowerCase();
+            const dirs = {
+                arrowup: 'up', w: 'up',
+                arrowdown: 'down', s: 'down',
+                arrowleft: 'left', a: 'left',
+                arrowright: 'right', d: 'right'
+            };
+            if (dirs[key]) {
+                e.preventDefault();
+                movePlayer(dirs[key]);
+            }
+        });
+
+        function checkItem() {
+            items.forEach((item, idx) => {
+                if (item.active && item.x === player.x && item.y === player.y) { openQ(idx); }
+            });
+        }
+
+        function openQ(idx) {
+            isPaused = true;
+            activeItemIndex = idx;
+            const q = items[idx].question;
+            document.getElementById('q-text').innerText = q.q;
+            const optCont = document.getElementById('options-container');
+            optCont.innerHTML = '';
+            q.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if (i === q.correct) { score += 5; }
+                    items[activeItemIndex].active = false;
+                    questionsLeft--;
+                    updateUI();
+                    document.getElementById('question-modal').style.display = 'none';
+                    isPaused = false;
+                    if (questionsLeft === 0) end(true);
+                };
+                optCont.appendChild(btn);
+            });
+            document.getElementById('question-modal').style.display = 'flex';
+        }
+
+        // Enemy uses a maze-aware shortest path (BFS), not just a greedy direction.
+        function findEnemyNextStep() {
+            const queue = [{x: enemy.x, y: enemy.y}];
+            const visited = new Set([enemy.x + ',' + enemy.y]);
+            const firstStep = new Map();
+            const directions = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+
+            for (let head = 0; head < queue.length; head++) {
+                const current = queue[head];
+                if (current.x === player.x && current.y === player.y) {
+                    return firstStep.get(current.x + ',' + current.y) || current;
+                }
+                for (const d of directions) {
+                    const nx = current.x + d.x, ny = current.y + d.y;
+                    const key = nx + ',' + ny;
+                    if (maze[ny] && maze[ny][nx] === 0 && !visited.has(key)) {
+                        visited.add(key);
+                        const next = {x:nx, y:ny};
+                        const currentKey = current.x + ',' + current.y;
+                        firstStep.set(key, current.x === enemy.x && current.y === enemy.y ? next : firstStep.get(currentKey));
+                        queue.push(next);
+                    }
+                }
+            }
+            return null;
+        }
+
+        function updateEnemy(ts) {
+            if (enemy.isCooldown) {
+                if (ts > enemy.cooldownTimer) enemy.isCooldown = false;
+                else return;
+            }
+            if (ts - enemy.lastMove < enemy.moveInterval) return;
+            enemy.lastMove = ts;
+            const next = findEnemyNextStep();
+            if (next) { enemy.x = next.x; enemy.y = next.y; }
+            if (enemy.x === player.x && enemy.y === player.y) {
+                lives--; updateUI();
+                if (lives <= 0) end(false);
+                else { enemy.isCooldown = true; enemy.cooldownTimer = ts + 4000; }
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('score-text').innerText = score;
+            document.getElementById('lives-text').innerText = '❤️'.repeat(lives);
+            document.getElementById('questions-left-text').innerText = questionsLeft;
+        }
+
+        function end(win) {
+            isPaused = true;
+            document.getElementById('end-modal').style.display = 'flex';
+            document.getElementById('end-title').innerText = win ? "Hore! Kamu Menang! 🏆" : "Yah, Game Over! 💀";
+            document.getElementById('end-message').innerText = `Total Skor: ${score} / 100`;
+        }
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            for(let r=0; r<rows; r++) {
+                for(let c=0; c<cols; c++) {
+                    if(maze[r][c]===1) { ctx.fillStyle='#2c3e50'; ctx.fillRect(c*tileSize, r*tileSize, tileSize, tileSize); }
+                }
+            }
+            items.forEach(it => { if(it.active){ ctx.fillStyle='#ffcc00'; ctx.beginPath(); ctx.arc(it.x*tileSize+16, it.y*tileSize+16, 8, 0, Math.PI*2); ctx.fill(); }});
+            ctx.fillStyle = player.color; ctx.beginPath(); ctx.arc(player.x*tileSize+16, player.y*tileSize+16, 12, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = enemy.isCooldown ? 'rgba(255, 71, 87, 0.4)' : enemy.color;
+            ctx.fillRect(enemy.x*tileSize+4, enemy.y*tileSize+4, 24, 24);
+        }
+
+        function gameLoop(ts) {
+            if(!isPaused) updateEnemy(ts);
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
